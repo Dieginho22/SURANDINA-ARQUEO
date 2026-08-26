@@ -11,7 +11,7 @@
     --paper:#f3f5f4;
     --card:#ffffff;
     --rule:#d9e0e3;
-    --field:#fffbe6;      /* mismo amarillo de las celdas editables del Excel */
+    --field:#fffbe6;
     --field-line:#c9b978;
     --cuadra:#1f6b4f;
     --faltante:#a5251d;
@@ -26,7 +26,6 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     font-size:16px;
     line-height:1.35;
-    /* Reserva provisional; el script la reemplaza por el alto real de la barra */
     padding-bottom:260px;
   }
   .hoja{max-width:820px;margin:0 auto;padding:14px}
@@ -39,6 +38,12 @@
   .doc-head .ent{font-family:Georgia,"Times New Roman",serif;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
   .doc-head .mis{font-family:Georgia,"Times New Roman",serif;font-size:14px;color:var(--ink-soft);margin-top:2px}
   .doc-head h1{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;margin:10px 0 0}
+  .btn-guia{
+    margin-top:12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+    background:var(--card);color:var(--cuadra);border:1.5px solid var(--cuadra);
+    border-radius:22px;padding:9px 18px;min-height:42px
+  }
+  .btn-guia:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
   .card{background:var(--card);border:1px solid var(--rule);border-top:none;padding:14px 16px}
   .card:last-of-type{border-radius:0 0 6px 6px}
@@ -63,16 +68,43 @@
     padding:9px 0;border-bottom:1px dotted var(--rule)
   }
   .fila:last-of-type{border-bottom:none}
-  .fila .txt{font-size:14.5px;color:var(--ink)}
-  .fila .txt b{font-weight:600}
-  .fila input{
+  .rotulo{display:flex;align-items:flex-start;gap:8px}
+  .fila .txt{font-size:14.5px;color:var(--ink);margin:0;text-transform:none;letter-spacing:0;font-weight:400;flex:1}
+  .ayuda{
+    flex:0 0 26px;width:26px;height:26px;min-height:0;padding:0;
+    border-radius:50%;cursor:pointer;align-self:flex-start;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    border:1.5px solid var(--cuadra);background:#e4efe9;color:var(--cuadra);
+    font:inherit;font-size:15px;font-weight:800;line-height:1
+  }
+  .ayuda[aria-expanded="true"]{background:var(--cuadra);border-color:var(--cuadra);color:#fff}
+  .ayuda:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .instruccion{
+    font-size:13px;color:var(--ink-soft);margin:-2px 0 10px;
+    display:flex;align-items:center;gap:7px
+  }
+  .instruccion i{
+    flex:none;width:20px;height:20px;border-radius:50%;
+    border:1.3px solid var(--cuadra);background:#e4efe9;color:var(--cuadra);
+    font-style:normal;font-weight:800;font-size:12px;
+    display:flex;align-items:center;justify-content:center
+  }
+  .pista{
+    display:none;font-size:13.5px;line-height:1.45;color:var(--ink-soft);
+    background:#eef2f1;border-left:3px solid var(--cuadra);border-radius:0 4px 4px 0;
+    padding:9px 11px;margin:2px 0 4px
+  }
+  .pista.abierta{display:block}
+  .fila input[type=text]{
     width:100%;font:inherit;font-variant-numeric:tabular-nums;text-align:right;
     background:var(--field);border:1px solid var(--field-line);border-radius:4px;
     padding:11px 12px;min-height:46px;font-size:17px
   }
   @media(min-width:620px){
-    .fila{grid-template-columns:1fr 210px;align-items:center;gap:14px}
-    .fila input{font-size:16px}
+    .fila{grid-template-columns:1fr 210px;align-items:center;gap:6px 14px}
+    .rotulo{grid-column:1}
+    .fila input[type=text]{grid-column:2;grid-row:1;font-size:16px}
+    .pista{grid-column:1 / -1}
   }
   .subtotal{
     display:flex;justify-content:space-between;align-items:baseline;gap:12px;
@@ -81,7 +113,7 @@
   .subtotal span{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
   .subtotal b{font-size:19px;font-variant-numeric:tabular-nums}
 
-  /* ---------- Barra de resultado (elemento firma) ---------- */
+  /* ---------- Barra de resultado ---------- */
   .resultado{
     position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:var(--card);border-top:3px solid var(--ink);
@@ -117,8 +149,6 @@
     max-width:820px;margin:10px auto 0;font-size:13px;color:var(--ink-soft);
     text-align:center;padding:0 14px
   }
-
-  /* En pantalla ancha la barra se acuesta: ocupa la mitad de alto */
   @media(min-width:700px){
     .resultado .marco{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;column-gap:20px}
     .cifras{text-align:left}
@@ -128,7 +158,40 @@
     button.primario{grid-column:auto}
   }
 
-  /* ---------- Firmas (solo impresión) ---------- */
+  /* ---------- Guía ---------- */
+  .telon{
+    display:none;position:fixed;inset:0;z-index:40;
+    background:rgba(22,32,43,.55);padding:0
+  }
+  .telon.abierto{display:block}
+  .guia{
+    position:absolute;left:0;right:0;bottom:0;top:22px;
+    background:var(--card);border-radius:12px 12px 0 0;
+    display:flex;flex-direction:column;overflow:hidden
+  }
+  @media(min-width:760px){
+    .guia{top:40px;bottom:40px;left:50%;transform:translateX(-50%);width:min(720px,92vw);border-radius:10px}
+  }
+  .guia-top{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 16px;border-bottom:2px solid var(--ink);flex:none
+  }
+  .guia-top h3{font-family:Georgia,"Times New Roman",serif;font-size:18px;margin:0}
+  .guia-top button{min-height:40px;padding:8px 14px;font-size:14px}
+  .guia-cuerpo{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px calc(16px + env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) 16px}
+  .guia-cuerpo h4{
+    font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;
+    margin:22px 0 10px;padding-bottom:6px;border-bottom:1.5px solid var(--ink)
+  }
+  .guia-cuerpo h4:first-child{margin-top:0}
+  .guia-cuerpo p{margin:0 0 12px;font-size:14.5px;line-height:1.5}
+  .nota{background:#eef2f1;border-left:4px solid var(--cuadra);border-radius:0 4px 4px 0;padding:11px 13px;margin:0 0 14px}
+  .nota p{margin:0;font-size:14px}
+  .item{margin-bottom:14px}
+  .item .nom{font-weight:700;font-size:14.5px;display:block;margin-bottom:3px}
+  .item .exp{font-size:14px;line-height:1.5;color:var(--ink-soft);margin:0}
+
+  /* ---------- Firmas (impresión) ---------- */
   .firmas{display:none}
 
   @media print{
@@ -136,13 +199,15 @@
     body{background:#fff;padding:0;font-size:11.5pt}
     .hoja{max-width:none;padding:0}
     .resultado{position:static;box-shadow:none;border-top:none;padding:0;margin-top:10px}
-    .acciones,.aviso{display:none!important}
+    .acciones,.aviso,.btn-guia,.ayuda,.telon,.instruccion{display:none!important}
+    .pista{display:none!important}
     .card,.doc-head{border-color:#000;break-inside:avoid}
     input{background:#fff!important;border:none!important;border-bottom:1px solid #000!important;border-radius:0!important;padding:2px 4px!important;min-height:0!important}
     .fila{grid-template-columns:1fr 150px;gap:10px;padding:4px 0}
     .firmas{display:flex;justify-content:space-between;gap:40px;margin-top:52px;text-align:center}
     .firmas div{flex:1;border-top:1px solid #000;padding-top:5px;font-size:11pt}
   }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -152,6 +217,7 @@
     <div class="ent">Iglesia Adventista del Séptimo Día</div>
     <div class="mis">Misión Sur Andina</div>
     <h1>Revisión Periódica del Pastor</h1>
+    <button class="btn-guia" id="btnGuia" type="button">Cómo se llena</button>
   </header>
 
   <section class="card">
@@ -165,6 +231,7 @@
 
   <section class="card">
     <h2>Fondos de iglesia</h2>
+    <p class="instruccion"><i>?</i> Toque el signo para ver qué va en cada casilla.</p>
     <div id="grupoA"></div>
     <div class="subtotal"><span>Total fondos de iglesia</span><b id="totalA">$ 0</b></div>
   </section>
@@ -200,30 +267,58 @@
 </div>
 <p class="aviso" id="aviso">La diferencia se calcula como respaldado menos fondos de iglesia. En negativo es faltante.</p>
 
+<div class="telon" id="telon">
+  <div class="guia" role="dialog" aria-modal="true" aria-labelledby="guiaTitulo">
+    <div class="guia-top">
+      <h3 id="guiaTitulo">Cómo se llena</h3>
+      <button id="btnCerrar" type="button">Cerrar</button>
+    </div>
+    <div class="guia-cuerpo" id="guiaCuerpo"></div>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
 
   var A = [
-    "= Saldo de Fondos Ecclesia7 al cierre de mes",
-    "+ Valor de la Remesa sin descontar",
-    "+ Ingreso del 1er. Sábado del siguiente mes",
-    "+ Ingreso del 2o. Sábado del siguiente mes",
-    "+ Ingreso del 3er. Sábado del siguiente mes",
-    "+ Ingreso del 4o. Sábado del siguiente mes",
-    "+ Consignaciones pendientes en Conciliación",
-    "+ Otro concepto"
+    { t:"= Saldo de Fondos Ecclesia7 al cierre de mes",
+      h:"Es el saldo del fondo de departamentos que arroja el programa Ecclesia7 al cierre del mes. Hay que sacarlo del sistema." },
+    { t:"+ Valor de la Remesa sin descontar",
+      h:"Pregúntele al cajero de la Asociación si ya descontó la última remesa enviada. Si todavía no la ha descontado, anote aquí su valor." },
+    { t:"+ Ingreso del 1er. Sábado del siguiente mes",
+      h:"Solo se llena si el arqueo se hace en la mitad del mes. Si lo hace en la ventana correcta, deje esta casilla vacía." },
+    { t:"+ Ingreso del 2o. Sábado del siguiente mes",
+      h:"Solo se llena si el arqueo se hace en la mitad del mes. Si lo hace en la ventana correcta, deje esta casilla vacía." },
+    { t:"+ Ingreso del 3er. Sábado del siguiente mes",
+      h:"Solo se llena si el arqueo se hace en la mitad del mes. Si lo hace en la ventana correcta, deje esta casilla vacía." },
+    { t:"+ Ingreso del 4o. Sábado del siguiente mes",
+      h:"Solo se llena si el arqueo se hace en la mitad del mes. Si lo hace en la ventana correcta, deje esta casilla vacía." },
+    { t:"+ Consignaciones pendientes en Conciliación",
+      h:"Consignaciones que están en el extracto bancario pero que aún no se han registrado en Ecclesia7, porque no se sabe quién donó ni cómo se distribuye." },
+    { t:"+ Otro concepto",
+      h:"Fondos sin registrar: dinero que la iglesia tiene pero que aún no está en Ecclesia7. Por ejemplo un fondo confiado sin ingresar al sistema, o un sobre de diezmo entregado por un hermano y todavía no registrado." }
   ];
+
   var B = [
-    "= Saldo cuenta bancaria principal",
-    "+ Saldo cuenta bancaria secundaria",
-    "+ Valor en CDT o Inversiones",
-    "+ Dinero en Efectivo",
-    "+ Total de gastos pagados que se registran en el nuevo mes",
-    "+ Dinero Fondo Confiado Asociación o Iglesia Principal",
-    "+ Alfolíes Virtuales que ya han sido registrados en Ecclesia7",
-    "+ Depósitos en cuenta de bancos de la Asociación",
-    "+ Otro concepto"
+    { t:"= Saldo cuenta bancaria principal",
+      h:"Saldo de la cuenta bancaria principal de la iglesia. Solicíteselo al cajero de la Asociación." },
+    { t:"+ Saldo cuenta bancaria secundaria",
+      h:"Casi nunca se usa. Solamente si la iglesia tiene una segunda cuenta bancaria." },
+    { t:"+ Valor en CDT o Inversiones",
+      h:"Si la iglesia tiene un CDT o un fondo en la cooperativa, anote aquí ese valor." },
+    { t:"+ Dinero en Efectivo",
+      h:"El dinero en efectivo que la iglesia tenga en su poder." },
+    { t:"+ Total de gastos pagados que se registran en el nuevo mes",
+      h:"Gastos que ya se pagaron pero que, por alguna razón, todavía no se han registrado y quedarán en el mes nuevo." },
+    { t:"+ Dinero Fondo Confiado Asociación o Iglesia Principal",
+      h:"Fondos confiados que la iglesia tenga en la tesorería distrital o en la Asociación." },
+    { t:"+ Alfolíes Virtuales que ya han sido registrados en Ecclesia7",
+      h:"Alfolíes virtuales ya registrados en Ecclesia7 pero que están pendientes por descontar. El valor se lo da el cajero de la Asociación." },
+    { t:"+ Depósitos en cuenta de bancos de la Asociación",
+      h:"Hay donantes que envían el dinero directamente a la cuenta de la Misión Sur Andina. Si usted sabe de un donante que lo hizo y ya registró ese ingreso en su iglesia, anótelo aquí." },
+    { t:"+ Otro concepto",
+      h:"Cualquier otro dinero que respalde los fondos de la iglesia y que no encaje en ninguna de las casillas anteriores." }
   ];
 
   function pesos(n){
@@ -239,14 +334,20 @@
     if (!d) return 0;
     return (neg ? -1 : 1) * parseInt(d, 10);
   }
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
   function pintar(cont, lista, pref){
     var html = "";
     for (var i = 0; i < lista.length; i++){
-      var id = pref + i;
+      var id = pref + i, idp = "p" + pref + i;
       html += '<div class="fila">' +
-                '<label class="txt" for="' + id + '">' + lista[i] + '</label>' +
+                '<div class="rotulo">' +
+                  '<label class="txt" for="' + id + '">' + esc(lista[i].t) + '</label>' +
+                  '<button class="ayuda" type="button" data-pista="' + idp + '" aria-expanded="false" ' +
+                          'aria-label="Explicación de ' + esc(lista[i].t) + '">?</button>' +
+                '</div>' +
                 '<input type="text" id="' + id + '" inputmode="numeric" autocomplete="off" placeholder="0">' +
+                '<p class="pista" id="' + idp + '">' + esc(lista[i].h) + '</p>' +
               '</div>';
     }
     cont.innerHTML = html;
@@ -254,7 +355,17 @@
   pintar(document.getElementById("grupoA"), A, "a");
   pintar(document.getElementById("grupoB"), B, "b");
 
-  var campos = document.querySelectorAll('#grupoA input, #grupoB input');
+  var botonesAyuda = document.querySelectorAll(".ayuda");
+  for (var q = 0; q < botonesAyuda.length; q++){
+    botonesAyuda[q].addEventListener("click", function(){
+      var caja = document.getElementById(this.getAttribute("data-pista"));
+      var abierto = caja.classList.toggle("abierta");
+      this.setAttribute("aria-expanded", abierto ? "true" : "false");
+      ajustarEspacio();
+    });
+  }
+
+  var campos = document.querySelectorAll('#grupoA input[type=text], #grupoB input[type=text]');
 
   function suma(pref, lista){
     var t = 0;
@@ -295,7 +406,6 @@
   }
   calcular();
 
-  /* La barra fija tapaba el final de la hoja: reservamos abajo su alto real */
   var barra = document.querySelector(".resultado");
   function ajustarEspacio(){
     document.body.style.paddingBottom = (barra.offsetHeight + 18) + "px";
@@ -308,6 +418,56 @@
   window.addEventListener("beforeprint", function(){ document.body.style.paddingBottom = "0"; });
   window.addEventListener("afterprint", ajustarEspacio);
 
+  /* ---------- Guía completa ---------- */
+  function armarGuia(){
+    var h = "";
+    h += '<h4>Qué es esta revisión</h4>';
+    h += '<p>Es el arqueo de caja mensual de la iglesia. Se comparan los fondos que la iglesia dice tener con el dinero que realmente los respalda. Si las dos cifras coinciden, la tesorería está en orden.</p>';
+    h += '<div class="nota"><p><b>Cuándo hacerlo.</b> Lo ideal es en la ventana entre el último sábado del mes que cerró y el primer sábado del mes siguiente: el mes ya cerró y el nuevo todavía no tiene recolecciones, porque se recoge los sábados. Si le toca hacerlo a mitad de mes, entonces sí llene las casillas de los sábados.</p></div>';
+    h += '<h4>Encabezado</h4>';
+    h += '<p>Nombre de la iglesia, fecha en que se hace la revisión, nombre del pastor y nombre del tesorero o tesorera.</p>';
+
+    h += '<h4>Fondos de iglesia</h4>';
+    for (var i = 0; i < A.length; i++){
+      h += '<div class="item"><span class="nom">' + esc(A[i].t) + '</span><p class="exp">' + esc(A[i].h) + '</p></div>';
+    }
+    h += '<h4>Respaldado por</h4>';
+    for (var j = 0; j < B.length; j++){
+      h += '<div class="item"><span class="nom">' + esc(B[j].t) + '</span><p class="exp">' + esc(B[j].h) + '</p></div>';
+    }
+
+    h += '<h4>Cómo se lee la diferencia</h4>';
+    h += '<p>La barra de abajo resta: respaldado menos fondos de iglesia.</p>';
+    h += '<div class="item"><span class="nom">Cuadra exacto</span><p class="exp">El respaldo coincide con los fondos. Todo está en orden.</p></div>';
+    h += '<div class="item"><span class="nom">Faltante (en rojo)</span><p class="exp">Hay menos respaldo que fondos. Revise primero si olvidó alguna casilla, sobre todo el efectivo, los fondos confiados y los gastos aún sin registrar. Si después de revisar sigue faltando, informe a la Asociación.</p></div>';
+    h += '<div class="item"><span class="nom">Sobrante (en amarillo)</span><p class="exp">Hay más respaldo que fondos. Casi siempre significa que hay dinero recibido que todavía no se ha registrado en Ecclesia7.</p></div>';
+
+    h += '<h4>Al terminar</h4>';
+    h += '<p>Use <b>Enviar por WhatsApp</b> para mandar el resultado, o <b>Guardar en PDF</b> para imprimirlo y firmarlo con el tesorero.</p>';
+    document.getElementById("guiaCuerpo").innerHTML = h;
+  }
+  armarGuia();
+
+  var telon = document.getElementById("telon"), ultimoFoco = null;
+  function abrirGuia(){
+    ultimoFoco = document.activeElement;
+    telon.classList.add("abierto");
+    document.body.style.overflow = "hidden";
+    document.getElementById("btnCerrar").focus();
+  }
+  function cerrarGuia(){
+    telon.classList.remove("abierto");
+    document.body.style.overflow = "";
+    if (ultimoFoco) ultimoFoco.focus();
+  }
+  document.getElementById("btnGuia").addEventListener("click", abrirGuia);
+  document.getElementById("btnCerrar").addEventListener("click", cerrarGuia);
+  telon.addEventListener("click", function(e){ if (e.target === telon) cerrarGuia(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && telon.classList.contains("abierto")) cerrarGuia();
+  });
+
+  /* ---------- Salidas ---------- */
   function fechaTexto(){
     var v = document.getElementById("fecha").value;
     if (!v) return "___";
@@ -328,14 +488,14 @@
     L.push("*FONDOS DE IGLESIA*");
     for (var i = 0; i < A.length; i++){
       var va = crudo(document.getElementById("a" + i).value);
-      if (va !== 0) L.push(A[i] + ": " + pesos(va));
+      if (va !== 0) L.push(A[i].t + ": " + pesos(va));
     }
     L.push("*Total fondos de iglesia:* " + pesos(totalA));
     L.push("");
     L.push("*RESPALDADO POR*");
     for (var j = 0; j < B.length; j++){
       var vb = crudo(document.getElementById("b" + j).value);
-      if (vb !== 0) L.push(B[j] + ": " + pesos(vb));
+      if (vb !== 0) L.push(B[j].t + ": " + pesos(vb));
     }
     L.push("*Total fondos respaldados:* " + pesos(totalB));
     L.push("");
